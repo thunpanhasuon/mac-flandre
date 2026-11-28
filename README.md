@@ -136,7 +136,7 @@ Makefile               Build, run, and clean targets
 | `handToFace` | 6 | Hand-to-face gesture |
 | `down` | 4 | Starting pose |
 
-Paths are relative to the project root. `AssetManager::LoadAsset("asset/flandre.json", "idle")` returns point-filtered textures. Load textures after `InitWindow` and unload them before `CloseWindow`.
+Paths are relative to the project root. Construct an `AssetManager` with the manifest path, then call `LoadAnimation("idle")` to get point-filtered textures. Load textures after `InitWindow` and unload them before `CloseWindow`.
 
 Animation lengths are also encoded in `src/main.cpp`; keep those frame counts in sync when changing the manifest.
 

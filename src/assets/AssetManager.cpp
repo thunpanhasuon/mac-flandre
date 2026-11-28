@@ -1,6 +1,5 @@
 #include "AssetManager.h"
 
-#include <nlohmann/json.hpp>
 #include <fstream>
 #include <iostream>
 
@@ -8,16 +7,22 @@ void AssetManager::hello() {
   std::cout << "hello\n";
 }
 
-std::vector<Texture2D> AssetManager::LoadAsset(const std::string &path,
-                                             const std::string &animation) {
+AssetManager::AssetManager(const std::string &path) {
   std::ifstream file(path);
-  nlohmann::json assets;
   file >> assets;
+}
+
+std::vector<Texture2D> AssetManager::LoadAnimation(const std::string &animation) const {
+  const auto frames = assets.find(animation);
+  if (frames == assets.end()) {
+    return {};
+  }
 
   std::vector<Texture2D> textures;
+  textures.reserve(frames->size());
 
-  for (std::size_t i = 0; i < assets[animation].size(); i++) {
-    std::string texturePath = assets[animation][i];
+  for (const auto &frame : *frames) {
+    const auto &texturePath = frame.get_ref<const std::string &>();
     Texture2D texture = LoadTexture(texturePath.c_str());
     SetTextureFilter(texture, TEXTURE_FILTER_POINT);
     textures.push_back(texture);
