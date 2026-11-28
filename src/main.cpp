@@ -101,33 +101,20 @@ class Flandre {
       return {0, 0};
     }
     
-    void updateIdleFrames(float &timer) {
-      AdvanceFrame(timer, idle_frame, IdleFrameCount());
-    }
+    void updateIdleFrames(float &timer) { AdvanceFrame(timer, idle_frame, IdleFrameCount()); }
+    void updateLookLeftFrames(float &timer) { AdvanceFrame(timer, look_left_frame, left_look_sprites.size()); }
+    void updateLookRightFrames(float &timer) { AdvanceFrame(timer, look_right_frame, right_look_sprites.size()); }
+    void updateReachFrames(float &timer) { AdvanceFrame(timer, reach_frame, reach_sprites.size()); }
+    void updateWaveFrames(float &timer) { AdvanceFrame(timer, wave_frame, wave_sprites.size()); }
+    void updateHandToFaceFrames(float &timer) { AdvanceFrame(timer, hand_to_face_frame, hand_to_face_sprites.size()); }
+    void updateDownFrames(float &timer) { AdvanceFrame(timer, down_frame, down_sprites.size()); }
 
-    void updateLookLeftFrames(float &timer) {
-      AdvanceFrame(timer, look_left_frame, left_look_sprites.size());
-    }
-
-    void updateLookRightFrames(float &timer) {
-      AdvanceFrame(timer, look_right_frame, right_look_sprites.size());
-    }
-
-    void updateReachFrames(float &timer) {
-      AdvanceFrame(timer, reach_frame, reach_sprites.size());
-    }
-
-    void updateWaveFrames(float &timer) {
-      AdvanceFrame(timer, wave_frame, wave_sprites.size());
-    }
-
-    void updateHandToFaceFrames(float &timer) {
-      AdvanceFrame(timer, hand_to_face_frame, hand_to_face_sprites.size());
-    }
-
-    void updateDownFrames(float &timer) {
-      AdvanceFrame(timer, down_frame, down_sprites.size());
-    }
+    void DrawReach() { DrawFrame(reach_sprites, reach_frame); }
+    void DrawWave() { DrawFrame(wave_sprites, wave_frame); }
+    void DrawHandToFace() { DrawFrame(hand_to_face_sprites, hand_to_face_frame); }
+    void DrawDown() { DrawFrame(down_sprites, down_frame); }
+    void DrawLeft() { DrawFrame(left_look_sprites, look_left_frame); }
+    void DrawRight() { DrawFrame(right_look_sprites, look_right_frame); }
 
     void DrawFlandre() {
       if (idle_frame >= IdleFrameCount()) {
@@ -144,32 +131,6 @@ class Flandre {
       );
       DrawTextureEx(flan_sprites[idle_frame], flan_position, 0.0f, scale, WHITE);
     }
-
-    void DrawReach() {
-      DrawFrame(reach_sprites, reach_frame);
-    }
-
-    void DrawWave() {
-      DrawFrame(wave_sprites, wave_frame);
-    }
-
-    void DrawHandToFace() {
-      DrawFrame(hand_to_face_sprites, hand_to_face_frame);
-    }
-
-    void DrawDown() {
-      DrawFrame(down_sprites, down_frame);
-    }
-
-    void DrawLeft() {
-      DrawFrame(left_look_sprites, look_left_frame);
-    }
-
-    void DrawRight() {
-      DrawFrame(right_look_sprites, look_right_frame);
-    }
-
-
 };
 
 int main() {
