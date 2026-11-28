@@ -1,6 +1,8 @@
 #include "assets/AssetManager.h"
 #include "platform/MacPlatform.h"
 #include "window/WindowDrag.h"
+#include <algorithm>
+#include <cstddef>
 #include <vector>
 #include <raylib.h>
 
@@ -8,13 +10,13 @@
 class Flandre {
   
   private: 
-  int idle_frame = 0;
-  int look_left_frame = 0;
-  int look_right_frame = 0;
-  int reach_frame = 0;
-  int wave_frame = 0;
-  int hand_to_face_frame = 0;
-  int down_frame = 0;
+  std::size_t idle_frame = 0;
+  std::size_t look_left_frame = 0;
+  std::size_t look_right_frame = 0;
+  std::size_t reach_frame = 0;
+  std::size_t wave_frame = 0;
+  std::size_t hand_to_face_frame = 0;
+  std::size_t down_frame = 0;
 
   std::vector<Texture2D> flan_sprites; 
   std::vector<Texture2D> flan_wings; 
@@ -41,6 +43,23 @@ class Flandre {
     {"handToFace", &Flandre::hand_to_face_sprites},
     {"down", &Flandre::down_sprites},
   };
+
+  static void AdvanceFrame(float &timer, std::size_t &frame, std::size_t count) {
+    if (timer >= 0.15f && count != 0) {
+      timer = 0.0f;
+      frame = (frame + 1) % count;
+    }
+  }
+
+  std::size_t IdleFrameCount() const {
+    return std::min(flan_sprites.size(), flan_wings.size());
+  }
+
+  void DrawFrame(const std::vector<Texture2D> &textures, std::size_t frame) const {
+    if (frame < textures.size()) {
+      DrawTextureEx(textures[frame], flan_position, 0.0f, scale, WHITE);
+    }
+  }
 
   public: 
 
@@ -83,55 +102,38 @@ class Flandre {
     }
     
     void updateIdleFrames(float &timer) {
-      if (timer >= 0.15f) {
-        timer = 0.0f;
-        idle_frame = (idle_frame + 1) % 5;
-      }
+      AdvanceFrame(timer, idle_frame, IdleFrameCount());
     }
 
     void updateLookLeftFrames(float &timer) {
-      if (timer >= 0.15f) {
-        timer = 0.0f;
-        look_left_frame = (look_left_frame + 1) % 4;
-      }
+      AdvanceFrame(timer, look_left_frame, left_look_sprites.size());
     }
 
     void updateLookRightFrames(float &timer) {
-      if (timer >= 0.15f) {
-        timer = 0.0f;
-        look_right_frame = (look_right_frame + 1) % 4;
-      }
+      AdvanceFrame(timer, look_right_frame, right_look_sprites.size());
     }
 
     void updateReachFrames(float &timer) {
-      if (timer >= 0.15f) {
-        timer = 0.0f;
-        reach_frame = (reach_frame + 1) % 9;
-      }
+      AdvanceFrame(timer, reach_frame, reach_sprites.size());
     }
 
     void updateWaveFrames(float &timer) {
-      if (timer >= 0.15f) {
-        timer = 0.0f;
-        wave_frame = (wave_frame + 1) % 9;
-      }
+      AdvanceFrame(timer, wave_frame, wave_sprites.size());
     }
 
     void updateHandToFaceFrames(float &timer) {
-      if (timer >= 0.15f) {
-        timer = 0.0f;
-        hand_to_face_frame = (hand_to_face_frame + 1) % 6;
-      }
+      AdvanceFrame(timer, hand_to_face_frame, hand_to_face_sprites.size());
     }
 
     void updateDownFrames(float &timer) {
-      if (timer >= 0.15f) {
-        timer = 0.0f;
-        down_frame = (down_frame + 1) % 4;
-      }
+      AdvanceFrame(timer, down_frame, down_sprites.size());
     }
 
     void DrawFlandre() {
+      if (idle_frame >= IdleFrameCount()) {
+        return;
+      }
+
       DrawTextureEx(flan_wings[idle_frame], 
           {flan_position.x + flan_wings_offset.x * scale, 
            flan_position.y + flan_wings_offset.y * scale
@@ -140,31 +142,31 @@ class Flandre {
           scale,
           WHITE
       );
-      DrawTextureEx(flan_sprites[idle_frame], {flan_position.x, flan_position.y}, 0.0f, scale, WHITE);
+      DrawTextureEx(flan_sprites[idle_frame], flan_position, 0.0f, scale, WHITE);
     }
 
     void DrawReach() {
-      DrawTextureEx(reach_sprites[reach_frame], flan_position, 0.0f, scale, WHITE);
+      DrawFrame(reach_sprites, reach_frame);
     }
 
     void DrawWave() {
-      DrawTextureEx(wave_sprites[wave_frame], flan_position, 0.0f, scale, WHITE);
+      DrawFrame(wave_sprites, wave_frame);
     }
 
     void DrawHandToFace() {
-      DrawTextureEx(hand_to_face_sprites[hand_to_face_frame], flan_position, 0.0f, scale, WHITE);
+      DrawFrame(hand_to_face_sprites, hand_to_face_frame);
     }
 
     void DrawDown() {
-      DrawTextureEx(down_sprites[down_frame], flan_position, 0.0f, scale, WHITE);
+      DrawFrame(down_sprites, down_frame);
     }
 
     void DrawLeft() {
-      DrawTextureEx(left_look_sprites[look_left_frame], {flan_position.x, flan_position.y}, 0.0f, scale, WHITE);
+      DrawFrame(left_look_sprites, look_left_frame);
     }
 
     void DrawRight() {
-      DrawTextureEx(right_look_sprites[look_right_frame], {flan_position.x, flan_position.y}, 0.0f, scale, WHITE);
+      DrawFrame(right_look_sprites, look_right_frame);
     }
 
 
