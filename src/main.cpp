@@ -1,7 +1,6 @@
 #include "assets/AssetManager.h"
 #include "platform/MacPlatform.h"
 #include "window/WindowDrag.h"
-#include <string>
 #include <vector>
 #include <raylib.h>
 
@@ -27,6 +26,22 @@ class Flandre {
   std::vector<Texture2D> down_sprites;
 
 
+  struct SpriteGroup {
+    const char *animation;
+    std::vector<Texture2D> Flandre::*textures;
+  };
+
+  static constexpr SpriteGroup sprite_groups[] = {
+    {"idle", &Flandre::flan_sprites},
+    {"wings", &Flandre::flan_wings},
+    {"lookLeft", &Flandre::left_look_sprites},
+    {"lookRight", &Flandre::right_look_sprites},
+    {"reach", &Flandre::reach_sprites},
+    {"wave", &Flandre::wave_sprites},
+    {"handToFace", &Flandre::hand_to_face_sprites},
+    {"down", &Flandre::down_sprites},
+  };
+
   public: 
 
     Vector2 flan_position = {0, 0};
@@ -34,57 +49,20 @@ class Flandre {
     float scale = 3.0f;
 
     void LoadTextures() {
-      AssetManager assets;
-      flan_sprites = assets.LoadAsset("asset/flandre.json", "idle");
-      flan_wings = assets.LoadAsset("asset/flandre.json", "wings");
-      left_look_sprites = assets.LoadAsset("asset/flandre.json", "lookLeft");
-      right_look_sprites = assets.LoadAsset("asset/flandre.json", "lookRight");
-      reach_sprites = assets.LoadAsset("asset/flandre.json", "reach");
-      wave_sprites = assets.LoadAsset("asset/flandre.json", "wave");
-      hand_to_face_sprites = assets.LoadAsset("asset/flandre.json", "handToFace");
-      down_sprites = assets.LoadAsset("asset/flandre.json", "down");
+      const AssetManager assets{"asset/flandre.json"};
+      for (const auto &[animation, textures] : sprite_groups) {
+        this->*textures = assets.LoadAnimation(animation);
+      }
     }
 
     void UnloadTextures() {
-      for (std::size_t i = 0; i < flan_sprites.size(); i++) {
-        UnloadTexture(flan_sprites[i]);
+      for (const auto &group : sprite_groups) {
+        auto &textures = this->*group.textures;
+        for (const auto &texture : textures) {
+          UnloadTexture(texture);
+        }
+        textures.clear();
       }
-      flan_sprites.clear();
-
-      for (std::size_t i = 0; i < flan_wings.size(); i++) {
-        UnloadTexture(flan_wings[i]);
-      }
-      flan_wings.clear();
-
-      for (std::size_t i = 0; i < left_look_sprites.size(); i++) {
-        UnloadTexture(left_look_sprites[i]);
-      }
-      left_look_sprites.clear();
-
-      for (std::size_t i = 0; i < right_look_sprites.size(); i++) {
-        UnloadTexture(right_look_sprites[i]);
-      }
-      right_look_sprites.clear();
-
-      for (std::size_t i = 0; i < reach_sprites.size(); i++) {
-        UnloadTexture(reach_sprites[i]);
-      }
-      reach_sprites.clear();
-
-      for (std::size_t i = 0; i < wave_sprites.size(); i++) {
-        UnloadTexture(wave_sprites[i]);
-      }
-      wave_sprites.clear();
-
-      for (std::size_t i = 0; i < hand_to_face_sprites.size(); i++) {
-        UnloadTexture(hand_to_face_sprites[i]);
-      }
-      hand_to_face_sprites.clear();
-
-      for (std::size_t i = 0; i < down_sprites.size(); i++) {
-        UnloadTexture(down_sprites[i]);
-      }
-      down_sprites.clear();
     }
 
     Vector2 flan_jealousy(int monitor_w, int monitor_h) {
